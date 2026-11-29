@@ -81,6 +81,42 @@ async function fetchMetaImageFromSheet() {
     return ''
 }
 
+function getImageDimensions(buffer, contentType) {
+    try {
+        if (contentType === 'image/png' && buffer.length >= 24) {
+            return {
+                width: buffer.readUInt32BE(16),
+                height: buffer.readUInt32BE(20)
+            }
+        }
+        if (contentType === 'image/jpeg' && buffer.length > 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+            let offset = 2
+            while (offset < buffer.length - 9) {
+                if (buffer[offset] !== 0xff) {
+                    offset++
+                    continue
+                }
+                const marker = buffer[offset + 1]
+                if (marker === 0xd9 || marker === 0xda) break
+                const isSof = (marker >= 0xc0 && marker <= 0xc3) ||
+                    (marker >= 0xc5 && marker <= 0xc7) ||
+                    (marker >= 0xc9 && marker <= 0xcb) ||
+                    (marker >= 0xcd && marker <= 0xcf)
+                if (isSof) {
+                    return {
+                        height: buffer.readUInt16BE(offset + 5),
+                        width: buffer.readUInt16BE(offset + 7)
+                    }
+                }
+                const blockLength = buffer.readUInt16BE(offset + 2)
+                if (blockLength < 2) break
+                offset += 2 + blockLength
+            }
+        }
+    } catch (_) { }
+    return null
+}
+
 async function downloadImageAsset(imageUrl) {
     if (!imageUrl || !imageUrl.startsWith('http')) return null
     const controller = new AbortController()
@@ -104,10 +140,13 @@ async function downloadImageAsset(imageUrl) {
         if (contentType === 'image/png') ext = 'png'
         else if (contentType === 'image/webp') ext = 'webp'
 
+        const dims = getImageDimensions(buffer, contentType)
         const hash = crypto.createHash('md5').update(buffer).digest('hex').slice(0, 8)
         return {
             buffer,
             contentType,
+            width: dims?.width || 0,
+            height: dims?.height || 0,
             fileName: `og-thumbnail.${ext}`,
             publicUrl: `${SITE_URL}/og-thumbnail.${ext}?v=${hash}`
         }
@@ -124,6 +163,8 @@ function googleSheetMetaPlugin() {
     let resolved = false
     let finalMetaUrl = ''
     let finalMimeType = 'image/jpeg'
+    let finalWidth = 0
+    let finalHeight = 0
     let downloadedAsset = null
 
     async function resolveMeta() {
@@ -141,6 +182,8 @@ function googleSheetMetaPlugin() {
             if (downloadedAsset) {
                 finalMetaUrl = downloadedAsset.publicUrl
                 finalMimeType = downloadedAsset.contentType
+                finalWidth = downloadedAsset.width
+                finalHeight = downloadedAsset.height
                 return
             }
         }
@@ -164,10 +207,18 @@ function googleSheetMetaPlugin() {
             await resolveMeta()
             if (!finalMetaUrl) return html
 
+            const extraMeta = [
+                `  <meta property="og:image:secure_url" content="${finalMetaUrl}">`,
+                `  <meta property="og:image:type" content="${finalMimeType}">`,
+                finalWidth ? `  <meta property="og:image:width" content="${finalWidth}">` : '',
+                finalHeight ? `  <meta property="og:image:height" content="${finalHeight}">` : '',
+                `  <meta property="og:image:alt" content="Thiệp Cưới Lê Hoàng Thiện & Phan Linh">`
+            ].filter(Boolean).join('\n')
+
             let updated = html
                 .replace(
                     /(<meta\s+property="og:image"\s+content=")[^"]*("\s*\/?>)/i,
-                    `$1${finalMetaUrl}$2\n  <meta property="og:image:secure_url" content="${finalMetaUrl}">\n  <meta property="og:image:type" content="${finalMimeType}">`
+                    `$1${finalMetaUrl}$2\n${extraMeta}`
                 )
                 .replace(
                     /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
