@@ -8,14 +8,14 @@ const SPREADSHEET_ID = '1FER-AL6e9l0bRSseMdkt_jRU-dLRQaip-fEuupxFYaM'
 const SHEET_NAME = 'Images'
 const META_IMAGE_KEYS = ['thumbnail', 'thumb', 'og_image', 'twitter_image', 'preview', 'groom', 'cover']
 
-function formatDriveUrl(rawUrl) {
+function formatDriveUrl(rawUrl, sizeSuffix = '') {
     if (!rawUrl || typeof rawUrl !== 'string') return ''
     const trimmed = rawUrl.trim()
     if (trimmed.startsWith('http') && !trimmed.includes('drive.google.com') && !trimmed.includes('docs.google.com')) {
         return trimmed
     }
     const match = trimmed.match(/[-\w]{25,}/)
-    return match ? `https://lh3.googleusercontent.com/d/${match[0]}` : trimmed
+    return match ? `https://lh3.googleusercontent.com/d/${match[0]}${sizeSuffix}` : trimmed
 }
 
 async function fetchMetaImageFromSheet() {
@@ -49,7 +49,7 @@ async function fetchMetaImageFromSheet() {
                 const rawThumb = r.c?.[thumbUrlColIdx]?.v != null ? String(r.c[thumbUrlColIdx].v).trim() : ''
                 if (rawThumb && !/thumb?nail\s*url/i.test(rawThumb)) {
                     const formatted = (rawThumb.startsWith('http') || rawThumb.length >= 25)
-                        ? formatDriveUrl(rawThumb)
+                        ? formatDriveUrl(rawThumb, '=w1200-rj')
                         : rawThumb
                     if (formatted) return formatted
                 }
@@ -63,7 +63,7 @@ async function fetchMetaImageFromSheet() {
                 const urlVal = cells[colIdx + 1]?.v != null ? String(cells[colIdx + 1].v).trim() : ''
                 if (idVal && urlVal) {
                     map[idVal] = (urlVal.startsWith('http') || urlVal.length >= 25)
-                        ? formatDriveUrl(urlVal)
+                        ? formatDriveUrl(urlVal, '=w1200-rj')
                         : urlVal
                 }
             }
