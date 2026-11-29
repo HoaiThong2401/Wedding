@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import path from 'path'
+import crypto from 'crypto'
 
+const SITE_URL = 'https://weddingproject-invite.vercel.app'
 const SPREADSHEET_ID = '1FER-AL6e9l0bRSseMdkt_jRU-dLRQaip-fEuupxFYaM'
 const SHEET_NAME = 'Images'
 const META_IMAGE_KEYS = ['thumbnail', 'thumb', 'og_image', 'twitter_image', 'preview', 'groom', 'cover']
@@ -19,7 +21,7 @@ function formatDriveUrl(rawUrl) {
 async function fetchMetaImageFromSheet() {
     const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 6000)
+    const timeout = setTimeout(() => controller.abort(), 8000)
 
     try {
         const res = await fetch(gvizUrl, { signal: controller.signal })
@@ -79,26 +81,109 @@ async function fetchMetaImageFromSheet() {
     return ''
 }
 
+async function downloadImageAsset(imageUrl) {
+    if (!imageUrl || !imageUrl.startsWith('http')) return null
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 12000)
+
+    try {
+        const res = await fetch(imageUrl, {
+            signal: controller.signal,
+            redirect: 'follow',
+            headers: { 'User-Agent': 'Mozilla/5.0' }
+        })
+        if (!res.ok) return null
+
+        const contentType = (res.headers.get('content-type') || 'image/jpeg').split(';')[0].trim()
+        if (!contentType.startsWith('image/')) return null
+
+        const buffer = Buffer.from(await res.arrayBuffer())
+        if (!buffer.length) return null
+
+        let ext = 'jpg'
+        if (contentType === 'image/png') ext = 'png'
+        else if (contentType === 'image/webp') ext = 'webp'
+
+        const hash = crypto.createHash('md5').update(buffer).digest('hex').slice(0, 8)
+        return {
+            buffer,
+            contentType,
+            fileName: `og-thumbnail.${ext}`,
+            publicUrl: `${SITE_URL}/og-thumbnail.${ext}?v=${hash}`
+        }
+    } catch (err) {
+        console.warn('[google-sheet-meta] Không thể tải ảnh về host tĩnh:', err.message)
+        return null
+    } finally {
+        clearTimeout(timeout)
+    }
+}
+
 function googleSheetMetaPlugin() {
-    let cachedMetaImage = null
+    let isBuild = false
+    let resolved = false
+    let finalMetaUrl = ''
+    let finalMimeType = 'image/jpeg'
+    let downloadedAsset = null
+
+    async function resolveMeta() {
+        if (resolved) return
+        resolved = true
+
+        const sheetImageUrl = await fetchMetaImageFromSheet()
+        if (!sheetImageUrl) {
+            finalMetaUrl = `${SITE_URL}/images/avatar_nam.jpg`
+            return
+        }
+
+        if (isBuild) {
+            downloadedAsset = await downloadImageAsset(sheetImageUrl)
+            if (downloadedAsset) {
+                finalMetaUrl = downloadedAsset.publicUrl
+                finalMimeType = downloadedAsset.contentType
+                return
+            }
+        }
+
+        finalMetaUrl = sheetImageUrl.startsWith('http')
+            ? sheetImageUrl
+            : `${SITE_URL}${sheetImageUrl.startsWith('/') ? '' : '/'}${sheetImageUrl}`
+    }
 
     return {
         name: 'google-sheet-meta-image',
-        async transformIndexHtml(html) {
-            if (cachedMetaImage === null) {
-                cachedMetaImage = await fetchMetaImageFromSheet()
+        configResolved(config) {
+            isBuild = config.command === 'build'
+        },
+        async buildStart() {
+            if (isBuild) {
+                await resolveMeta()
             }
-            if (!cachedMetaImage) return html
+        },
+        async transformIndexHtml(html) {
+            await resolveMeta()
+            if (!finalMetaUrl) return html
 
-            return html
+            let updated = html
                 .replace(
-                    /(<meta\s+property="og:image"\s+content=")[^"]*(")/i,
-                    `$1${cachedMetaImage}$2`
+                    /(<meta\s+property="og:image"\s+content=")[^"]*("\s*\/?>)/i,
+                    `$1${finalMetaUrl}$2\n  <meta property="og:image:secure_url" content="${finalMetaUrl}">\n  <meta property="og:image:type" content="${finalMimeType}">`
                 )
                 .replace(
                     /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
-                    `$1${cachedMetaImage}$2`
+                    `$1${finalMetaUrl}$2`
                 )
+
+            return updated
+        },
+        generateBundle() {
+            if (downloadedAsset) {
+                this.emitFile({
+                    type: 'asset',
+                    fileName: downloadedAsset.fileName,
+                    source: downloadedAsset.buffer
+                })
+            }
         }
     }
 }
