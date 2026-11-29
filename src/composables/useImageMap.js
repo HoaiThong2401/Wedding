@@ -79,6 +79,25 @@ export function formatDriveUrl(rawUrl) {
   return trimmed
 }
 
+const META_IMAGE_KEYS = ['thumbnail', 'thumb', 'og_image', 'twitter_image', 'preview', 'groom', 'cover']
+
+function syncSocialMetaImages(map) {
+  if (typeof document === 'undefined' || !map) return
+  let metaImg = ''
+  for (const key of META_IMAGE_KEYS) {
+    if (map[key]) {
+      metaImg = map[key]
+      break
+    }
+  }
+  if (!metaImg) return
+
+  const ogMeta = document.querySelector('meta[property="og:image"]')
+  const twitterMeta = document.querySelector('meta[name="twitter:image"]')
+  if (ogMeta) ogMeta.setAttribute('content', metaImg)
+  if (twitterMeta) twitterMeta.setAttribute('content', metaImg)
+}
+
 export function useImageMap() {
   const fetchImages = async () => {
     if (isLoaded.value || isLoading.value) return
@@ -87,6 +106,7 @@ export function useImageMap() {
       const cached = localStorage.getItem('wedding_images_cache')
       if (cached) {
         imageMap.value = JSON.parse(cached)
+        syncSocialMetaImages(imageMap.value)
       }
       const cachedStories = localStorage.getItem('wedding_stories_cache')
       if (cachedStories) {
@@ -107,6 +127,29 @@ export function useImageMap() {
       const rows = gvizData?.table?.rows || []
       const cols = gvizData?.table?.cols || []
       const newMap = {}
+
+      // Tìm cột Thumbnail URL (hỗ trợ cả "Thumbnail URL" lẫn "Thumnail URL")
+      let thumbUrlColIdx = cols.findIndex(c => c && /thumb?nail\s*url/i.test(c.label || ''))
+      if (thumbUrlColIdx === -1) {
+        const thumbIdColIdx = cols.findIndex(c => c && /thumb?nail\s*id/i.test(c.label || ''))
+        if (thumbIdColIdx !== -1) thumbUrlColIdx = thumbIdColIdx + 1
+      }
+      if (thumbUrlColIdx === -1 && rows.length > 0) {
+        const firstCells = rows[0].c || []
+        thumbUrlColIdx = firstCells.findIndex(c => c && /thumb?nail\s*url/i.test(String(c.v || '')))
+      }
+
+      if (thumbUrlColIdx !== -1) {
+        for (const r of rows) {
+          const rawThumb = r.c?.[thumbUrlColIdx]?.v != null ? String(r.c[thumbUrlColIdx].v).trim() : ''
+          if (rawThumb && !/thumb?nail\s*url/i.test(rawThumb)) {
+            newMap.thumbnail = (rawThumb.startsWith('http') || rawThumb.length >= 25)
+              ? formatDriveUrl(rawThumb)
+              : rawThumb
+            break
+          }
+        }
+      }
 
       rows.forEach(r => {
         const cells = r.c || []
@@ -198,6 +241,7 @@ export function useImageMap() {
       if (Object.keys(newMap).length > 0) {
         imageMap.value = newMap
         isLoaded.value = true
+        syncSocialMetaImages(newMap)
         localStorage.setItem('wedding_images_cache', JSON.stringify(newMap))
         isLoading.value = false
         return
