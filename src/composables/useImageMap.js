@@ -8,6 +8,19 @@ const isLoading = ref(false)
 // ID Google Sheet
 export const SPREADSHEET_ID = '1FER-AL6e9l0bRSseMdkt_jRU-dLRQaip-fEuupxFYaM'
 export const SHEET_NAME = 'Images'
+export const WEDDING_SIDE = 'nhatrai'
+
+const STORIES_CACHE_KEY = `wedding_stories_cache_${WEDDING_SIDE}`
+
+function isStoryForCurrentSide(storyId) {
+  const id = String(storyId || '').trim().toLowerCase()
+  const isNhaGaiOnly = /[-_](nhagai|bride)$/.test(id)
+  const isNhaTraiOnly = /[-_](nhatrai|groom)$/.test(id)
+
+  if (WEDDING_SIDE === 'nhatrai') return !isNhaGaiOnly
+  if (WEDDING_SIDE === 'nhagai') return !isNhaTraiOnly
+  return true
+}
 
 // URL Google Apps Script Web App (dự phòng)
 export const SCRIPT_IMAGE_URL = 'https://script.google.com/macros/s/AKfycbzWXgxFNZdg6ZdeSqpd3es7OEEKKRwQ0olvp-DCc7ELh9e6DMA5AvZz7iRkEQhxHPJDDQ/exec'
@@ -88,7 +101,7 @@ export function useImageMap() {
       if (cached) {
         imageMap.value = JSON.parse(cached)
       }
-      const cachedStories = localStorage.getItem('wedding_stories_cache')
+      const cachedStories = localStorage.getItem(STORIES_CACHE_KEY)
       if (cachedStories) {
         storyListFromSheet.value = JSON.parse(cachedStories)
       }
@@ -182,7 +195,7 @@ export function useImageMap() {
         rows.forEach(r => {
           const cells = r.c || []
           const idCellVal = cells[storyColIdx]?.v != null ? String(cells[storyColIdx].v).trim() : ''
-          if (/^story[-_]?\d+/i.test(idCellVal)) {
+          if (/^story[-_]?\d+/i.test(idCellVal) && isStoryForCurrentSide(idCellVal)) {
             const urlVal = cells[storyUrlColIdx]?.v != null ? String(cells[storyUrlColIdx].v).trim() : ''
             const rawDateCell = cells[dateColIdx]
             const rawDate = rawDateCell?.f != null ? String(rawDateCell.f).trim() : (rawDateCell?.v != null ? String(rawDateCell.v).trim() : '')
@@ -214,7 +227,7 @@ export function useImageMap() {
 
         if (parsedStories.length > 0) {
           storyListFromSheet.value = parsedStories
-          localStorage.setItem('wedding_stories_cache', JSON.stringify(parsedStories))
+          localStorage.setItem(STORIES_CACHE_KEY, JSON.stringify(parsedStories))
         }
       }
 
