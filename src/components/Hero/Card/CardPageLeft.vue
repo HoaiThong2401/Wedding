@@ -50,10 +50,10 @@
 
           <div class="invitation-core-message">
             <p class="invite-msg-lead">
-              ĐẾN DỰ BUỔI TIỆC CHUNG VUI CÙNG GIA ĐÌNH CHÚNG TÔI
+              ĐẾN DỰ BUỔI TIỆC CHUNG VUI CÙNG GIA ĐÌNH
             </p>
             <p class="invite-msg-venue-intro">TẠI</p>
-            <h2 class="venue-grand-name">Tư Gia Nhà Trai</h2>
+            <h2 class="venue-grand-name">Tư Gia</h2>
             <p class="venue-detailed-address">Ấp 3, Xã Trung An, TP. Mỹ Tho, Tỉnh Tiền Giang (nay: P. Trung An, Tỉnh Đồng Tháp)</p>
           </div>
 

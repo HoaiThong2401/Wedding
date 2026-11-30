@@ -23,7 +23,7 @@
         <div class="info-cell">
           <div class="cell-icon">📍</div>
           <span class="cell-label">ĐỊA ĐIỂM</span>
-          <p class="cell-primary">Tư Gia Nhà Trai</p>
+          <p class="cell-primary">Tư Gia</p>
           <p class="cell-secondary">Tổ 4, Ấp 3, Xã Trung An</p>
           <span class="cell-lunar">TP. Mỹ Tho, Tỉnh Tiền Giang</span>
         </div>

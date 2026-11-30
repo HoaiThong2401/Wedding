@@ -63,7 +63,7 @@
           </div>
 
           <div class="wedding-announcement">
-            <span>TRÂN TRỌNG BÁO TIN LỄ TÂN HÔN CỦA HAI CON</span>
+            <span>TRÂN TRỌNG BÁO TIN LỄ TÂN HÔN</span>
           </div>
 
           <!-- Chibi Couple Illustration -->
@@ -98,7 +98,7 @@
           </div>
 
           <div class="ceremony-schedule-card">
-            <h4 class="ceremony-title">HÔN LỄ ĐƯỢC CỬ HÀNH TẠI TƯ GIA NHÀ TRAI</h4>
+            <h4 class="ceremony-title">HÔN LỄ ĐƯỢC CỬ HÀNH TẠI TƯ GIA</h4>
             <div class="gold-separator"></div>
 
             <div class="schedule-content-layout">
