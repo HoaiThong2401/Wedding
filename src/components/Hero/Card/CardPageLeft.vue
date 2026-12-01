@@ -3,6 +3,8 @@
     <!-- Outer burgundy margin framing the card as in reference image -->
     <div class="page-outer-red-frame">
       <div class="page-inner-cream-card">
+        <div class="inner-gold-hairline"></div>
+        <div class="card-watermark" aria-hidden="true">囍</div>
         
         <!-- Corner Fretwork (Hồi văn triện góc truyền thống màu vàng gold) -->
         <div class="fret-corner tl">
@@ -41,7 +43,9 @@
         <div class="left-page-content">
           <!-- Red Double Happiness Character (囍) -->
           <div class="symbol-double-happiness-red">
-            <span class="symbol-char">囍</span>
+            <div class="symbol-medallion-light">
+              <span class="symbol-char">囍</span>
+            </div>
           </div>
 
           <div class="invitation-header-tag">
@@ -118,8 +122,8 @@
 .page-inner-cream-card {
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, #ffffff 0%, #fefcf7 60%, #fdf5ea 100%);
-  border: 1px solid rgba(200, 165, 92, 0.7);
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #fdf8ef 58%, #f6ebd9 100%);
+  border: 1.5px solid rgba(208, 170, 94, 0.85);
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
@@ -127,8 +131,34 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: inset 0 0 35px rgba(200, 165, 92, 0.08);
+  box-shadow:
+    inset 0 0 42px rgba(200, 165, 92, 0.14),
+    0 2px 10px rgba(45, 8, 14, 0.2);
   border-radius: 7px;
+}
+
+.inner-gold-hairline {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(208, 170, 94, 0.35);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.card-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-size: 210px;
+  font-weight: 700;
+  color: rgba(143, 46, 54, 0.038);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  line-height: 1;
 }
 
 /* Fret Corners */
@@ -183,9 +213,23 @@
   margin-bottom: 2px;
 }
 
+.symbol-medallion-light {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fbf0da 100%);
+  border: 1.5px solid #d4af37;
+  box-shadow:
+    0 4px 12px rgba(140, 24, 34, 0.12),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .symbol-char {
   font-family: var(--font-serif);
-  font-size: 38px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1;
   color: #8c1822;
@@ -250,22 +294,31 @@
   max-width: 90%;
 }
 
-/* Date and Time Box - Exact recreation of the reference photo */
+/* Date and Time Box - Luxury Royal Style */
 .wedding-datetime-box {
-  background: rgba(200, 165, 92, 0.07);
-  border-top: 1px solid rgba(200, 165, 92, 0.5);
-  border-bottom: 1px solid rgba(200, 165, 92, 0.5);
-  padding: 8px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #fdf8ee 100%);
+  border: 1.5px solid rgba(208, 170, 94, 0.72);
+  border-radius: 12px;
+  padding: 10px 12px 9px;
   margin: 4px 0;
+  box-shadow:
+    0 8px 22px rgba(74, 59, 47, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .datetime-lead-text {
+  display: inline-block;
   font-family: var(--font-serif);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 2px;
-  font-weight: 600;
-  color: #7a1219;
-  margin-bottom: 3px;
+  font-weight: 700;
+  color: #fff7e2;
+  background: linear-gradient(135deg, #8c1822 0%, #a52431 100%);
+  border: 1px solid rgba(240, 210, 138, 0.65);
+  padding: 2.5px 14px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  box-shadow: 0 3px 8px rgba(140, 24, 34, 0.2);
 }
 
 .datetime-grid-display {

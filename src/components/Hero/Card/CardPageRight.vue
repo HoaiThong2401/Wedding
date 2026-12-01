@@ -2,8 +2,10 @@
   <div class="book-page page-right">
     <!-- Khung viền ngoài màu đỏ đô đồng bộ 100% kích thước với bìa trái -->
     <div class="page-outer-red-frame">
-      <!-- Nền bên trong giữ nguyên màu trà sữa ban đầu -->
+      <!-- Nền bên trong màu trà sữa mỹ thuật -->
       <div class="page-inner-milktea-card">
+        <div class="inner-gold-hairline"></div>
+        <div class="card-watermark" aria-hidden="true">囍</div>
 
         <!-- Các góc hồi văn triện góc đồng bộ 100% như bên trái -->
         <div class="fret-corner tl">
@@ -167,12 +169,12 @@
   display: flex;
 }
 
-/* Nền bên trong màu trà sữa ban đầu - Kích thước & padding đồng bộ 100% với bìa trái */
+/* Nền bên trong màu trà sữa mỹ thuật - Đồng bộ hoàng gia */
 .page-inner-milktea-card {
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, #ffffff 0%, #fdf8f0 60%, #faf4ea 100%);
-  border: 1px solid rgba(200, 165, 92, 0.7);
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #fdf8ef 58%, #f6ebd9 100%);
+  border: 1.5px solid rgba(208, 170, 94, 0.85);
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
@@ -180,8 +182,34 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: inset 0 0 35px rgba(200, 165, 92, 0.08);
+  box-shadow:
+    inset 0 0 42px rgba(200, 165, 92, 0.14),
+    0 2px 10px rgba(45, 8, 14, 0.2);
   border-radius: 7px;
+}
+
+.inner-gold-hairline {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(208, 170, 94, 0.35);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.card-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-serif);
+  font-size: 210px;
+  font-weight: 700;
+  color: rgba(143, 46, 54, 0.038);
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  line-height: 1;
 }
 
 /* Hồi văn triện góc đồng bộ như bên trái */
@@ -354,11 +382,14 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgba(200, 165, 92, 0.08);
-  border: 1px dashed rgba(200, 165, 92, 0.45);
-  border-radius: 8px;
-  padding: 6px 12px;
+  background: linear-gradient(135deg, rgba(255, 252, 245, 0.92) 0%, rgba(246, 232, 202, 0.32) 100%);
+  border: 1px solid rgba(208, 170, 94, 0.65);
+  border-radius: 10px;
+  padding: 7px 14px;
   margin: 2px 0;
+  box-shadow:
+    0 4px 14px rgba(140, 96, 36, 0.08),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.7);
 }
 
 .couple-person {
@@ -414,28 +445,34 @@
 }
 
 .ceremony-schedule-card {
-  background: #ffffff;
-  border: 1.5px solid rgba(200, 165, 92, 0.45);
-  border-radius: 10px;
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #fdfaf3 100%);
+  border: 1.5px solid rgba(208, 170, 94, 0.7);
+  border-radius: 12px;
   padding: 10px 14px;
   margin-top: 4px;
-  box-shadow: 0 4px 15px rgba(74, 59, 47, 0.08);
+  box-shadow:
+    0 8px 22px rgba(74, 59, 47, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .ceremony-title {
+  display: inline-block;
   font-family: var(--font-serif);
-  font-size: 13px;
-  letter-spacing: 1px;
-  color: #8f2e36;
-  margin: 0 0 4px;
+  font-size: 11.5px;
+  letter-spacing: 1.1px;
+  color: #fff7e2;
+  background: linear-gradient(135deg, #8c1822 0%, #a52431 100%);
+  padding: 3px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 210, 138, 0.65);
+  margin: 0 0 6px;
   font-weight: 700;
+  box-shadow: 0 3px 10px rgba(140, 24, 34, 0.22);
 }
 
 .gold-separator {
-  width: 36px;
-  height: 1px;
-  background: #c8a55c;
-  margin: 0 auto 5px;
+  display: none;
 }
 
 .solar-time {
