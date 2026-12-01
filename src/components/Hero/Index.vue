@@ -37,6 +37,11 @@ const playMusic = () => {
 }
 
 const openInvitation = () => {
+  if (animState.value === 'opened' && !isCardUnfolded.value) {
+    isCardUnfolded.value = true
+    return
+  }
+
   if (animState.value !== 'closed') return
 
   playMusic()
@@ -67,11 +72,24 @@ const openInvitation = () => {
 
 const closeLetter = () => {}
 
-onMounted(() => {})
+onMounted(() => {
+  if (heroRef.value && typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (entry && !entry.isIntersecting && animState.value === 'opened' && isCardUnfolded.value) {
+          isCardUnfolded.value = false
+        }
+      },
+      { threshold: 0.05 }
+    )
+    observer.observe(heroRef.value)
+  }
+})
 
 onUnmounted(() => {
-  if (observer && heroRef.value) {
-    observer.unobserve(heroRef.value)
+  if (observer) {
+    observer.disconnect()
   }
 })
 </script>

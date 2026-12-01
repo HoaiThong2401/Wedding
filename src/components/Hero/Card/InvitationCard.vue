@@ -32,7 +32,7 @@ const props = defineProps({
 const emit = defineEmits(['open'])
 
 const handleClick = () => {
-  if (props.animState === 'closed') {
+  if (props.animState === 'closed' || (props.animState === 'opened' && !props.isUnfolded)) {
     emit('open')
   }
 }
