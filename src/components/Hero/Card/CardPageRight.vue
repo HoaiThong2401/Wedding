@@ -714,14 +714,19 @@
 
   .couple-highlight-box {
     flex-direction: row;
-    padding: 5px 8px;
-    gap: 8px;
+    padding: 5px 6px;
+    gap: 4px;
     margin: 2px 0;
   }
 
+  .couple-person {
+    min-width: 0;
+  }
+
   .name-display {
-    font-size: 24px;
+    font-size: clamp(17px, 5vw, 22px);
     line-height: 1.15;
+    white-space: nowrap;
   }
 
   .rank-title {
@@ -729,13 +734,14 @@
   }
 
   .rings-union {
-    width: 32px;
-    height: 20px;
+    flex-shrink: 0;
+    width: 28px;
+    height: 18px;
   }
 
   .ring-gold {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-width: 2px;
   }
 

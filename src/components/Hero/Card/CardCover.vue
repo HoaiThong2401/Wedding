@@ -567,11 +567,13 @@ defineProps({
   }
 
   .cover-couple-names {
-    font-size: 32px;
+    font-size: clamp(22px, 6.6vw, 30px);
+    white-space: nowrap;
   }
 
   .cover-couple-names span {
-    font-size: 24px;
+    font-size: clamp(17px, 5vw, 22px);
+    margin: 0 3px;
   }
 
   .cover-tagline {

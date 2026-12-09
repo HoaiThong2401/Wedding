@@ -354,39 +354,40 @@ const handleClick = () => {
   }
 
   .flap-crest-wrap {
-    top: 14px;
-    width: 90%;
-    max-width: 310px;
+    top: 10px;
+    width: 86%;
+    max-width: 280px;
   }
 
   .flap-gold-accent {
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .accent-line {
-    max-width: 32px;
+    max-width: 28px;
   }
 
   .flap-invitation-title {
-    font-size: 11px;
-    letter-spacing: 2.8px;
-    margin-bottom: 2px;
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    margin-bottom: 1px;
   }
 
   .flap-couple-names {
-    font-size: 26px;
-    line-height: 1.25;
-    margin-bottom: 4px;
+    font-size: clamp(18px, 5.2vw, 22px);
+    line-height: 1.2;
+    margin-bottom: 3px;
     white-space: nowrap;
   }
 
   .flap-couple-names span {
-    font-size: 14px;
+    font-size: 12px;
+    margin: 0 2px;
   }
 
   .flap-wedding-date {
-    font-size: 10.5px;
-    letter-spacing: 1.8px;
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
     padding: 2px 10px;
   }
 
